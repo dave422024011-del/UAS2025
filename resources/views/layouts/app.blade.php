@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>@yield('title', 'Mofu Cafe Dashboard')</title>
+    <title>@yield('title', 'Mofu Cafe Admin')</title> 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -11,287 +11,292 @@
 
     <style>
         :root {
-            /* Palet Warna Mofusand yang Diperbarui */
-            --mofu-blue-bg: #e0f2f7; 
-            --mofu-sidebar-bg: #7096b6;
-            --mofu-dark-text: #303f56; 
-            --mofu-yellow-accent: #ffb347; 
-            --mofu-light-border: #d0e6ed;
-            --mofu-shadow-soft: rgba(0, 0, 0, 0.04);
-            --card-bg: #ffffff;
+            /* Base Colors */
+            --bg-body: #FFFF;
+            --bg-sidebar: #F6F3F0;
 
-            --status-red: #e27b7bff;
-            --status-purple: #b66adaff;
-            --status-green: #69d194ff;
-            --status-blue: #65a8d5ff;
+            /* Typography Colors */
+            --text-muted: #9A9A9A;
+            --text-active-start: #8B5E3C;
+            --text-active-end: #A67C52;
+
+            --gradient: linear-gradient(to bottom, #603C2C, #C67C5A);
         }
 
         body {
-            margin: 0;
-            background-color: var(--mofu-blue-bg);
+            background-color: var(--bg-body);
             font-family: 'Quicksand', sans-serif;
             font-weight: 500;
-        }
-        .page-wrapper {
-            display: flex;
+            margin: 0;
         }
 
-        /* ===== SIDEBAR DENGAN WARNA BARU ===== */
+        /* === SIDEBAR LAYOUT === */
         .sidebar {
-            width: 260px;
-            background-color: var(--mofu-sidebar-bg); /* Latar belakang sidebar diubah */
+            width: 270px;
             height: 100vh;
+            background-color: var(--bg-sidebar);
             position: fixed;
-            top: 0; left: 0;
-            padding: 1.5rem;
+            top: 0;
+            left: 0;
+            padding: 2.5rem 2rem;
             display: flex;
             flex-direction: column;
+            z-index: 100; /* Pastikan sidebar di atas */
         }
-        .sidebar .brand {
-            font-size: 1.8rem;
+
+        /* Brand Style */
+        .brand-title {
+            font-size: 2rem;
             font-weight: 700;
-            color: #ffffff; /* Teks brand menjadi putih */
-            text-align: center;
-            margin-bottom: 2rem;
-            text-decoration: none;
+            color: #8B5E3C;
+            margin-bottom: 0;
+            line-height: 1;
         }
-        .sidebar .nav-title {
+
+        .brand-subtitle {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #999;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-top: 5px;
+            margin-bottom: 3rem;
+            display: block;
+        }
+
+        /* Group Title */
+        .nav-group-title {
             font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.6); /* Judul navigasi menjadi putih transparan */
+            color: #A0A0A0;
             text-transform: uppercase;
             letter-spacing: 1px;
             margin-top: 1.5rem;
-            margin-bottom: 0.5rem;
+            margin-bottom: 1rem;
             font-weight: 600;
         }
-        .sidebar-nav .nav-link {
+
+        /* === NAV LINK === */
+        .nav-link {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            color: rgba(255, 255, 255, 0.85); /* Teks link menjadi putih lembut */
-            padding: 0.75rem 1rem;
-            border-radius: 0.5rem;
-            margin-bottom: 0.25rem;
-            transition: all 0.2s ease;
-            font-weight: 600;
+            color: var(--text-muted);
+            padding: 0.7rem 0;
+            font-size: 1.05rem;
+            text-decoration: none;
+            position: relative;
+            transition: all 0.3s ease;
         }
-        .sidebar-nav .nav-link i {
-            font-size: 1.1rem;
-            width: 20px;
-            text-align: center;
+
+        .nav-link i {
+            width: 32px;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: inline-block;
         }
-        .sidebar-nav .nav-link:hover {
-            background-color: rgba(0, 0, 0, 0.15); 
-            color: #ffffff; 
+
+        .nav-link:hover {
+            color: #666;
         }
-        .sidebar-nav .nav-link.active {
-            background-color: rgba(0, 0, 0, 0.15); 
-            color: #ffffff; 
+
+        /* === ACTIVE STATE === */
+        .nav-link.active {
+            font-weight: 700;
+            background: transparent;
         }
-        .sidebar .sidebar-footer {
+
+        .nav-link.active span,
+        .nav-link.active i {
+            background:  var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 24px;
+            width: 5px;
+            background:  var(--gradient);
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+
+        /* === PROFILE FOOTER === */
+        .sidebar-footer {
             margin-top: auto;
         }
-        
-        /* ===== PAGE CONTENT ===== */
-        .page-content {
-            margin-left: 260px;
-            width: calc(100% - 260px);
-            padding: 1.5rem;
-        }
-        .content-header {
-            background-color: var(--card-bg);
-            border: 1px solid var(--mofu-light-border);
-            border-radius: 0.75rem;
-            padding: 1rem 1.5rem;
+
+        .user-card {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 1px 3px 0 var(--mofu-shadow-soft);
-            margin-bottom: 1.5rem;
+            gap: 12px;
+            padding-top: 1rem;
         }
-        .user-profile img {
-            width: 40px;
-            height: 40px;
+
+        .user-avatar-placeholder {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient);
             border-radius: 50%;
-        }
-        .content-card {
-            background: var(--card-bg);
-            border: 1px solid var(--mofu-light-border);
-            border-radius: 0.75rem;
-            box-shadow: 0 1px 3px 0 var(--mofu-shadow-soft);
-            color: var(--mofu-dark-text);
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        /*
-        ==============================================
-        CUSTOM BUTTON STYLE: ADD NEW
-        ==============================================
-        */
-        .btn-add-new {
-            background-color: #ffffff;
-            color: var(--mofu-yellow-accent);
-            border: 1px solid var(--mofu-yellow-accent); 
-            border-radius: 50px; 
-            padding: 0.5rem 1.25rem;
-            font-weight: 600;
-            
-            /* Untuk merapikan ikon dan teks */
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem; 
-            transition: all 0.2s ease-in-out; 
-        }
-
-        /* Efek saat cursor mouse di atas tombol */
-        .btn-add-new:hover {
-            background-color: var(--mofu-yellow-accent);
-            border-color: var(--mofu-yellow-accent);
-            color: var(--mofu-dark-text);
-        }
-
-        /* ===== GAYA BARU UNTUK KPI CARDS DASHBOARD ===== */
-        .dashboard-kpi-card {
-            border-radius: 1rem;
-            padding: 1.5rem;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
-        }
-        .dashboard-kpi-card .icon {
-            position: absolute;
-            right: 1.5rem;
-            top: 1.5rem;
-            font-size: 1.5rem;
-            width: 48px;
-            height: 48px;
             display: flex;
             align-items: center;
             justify-content: center;
+            color: white;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .user-avatar-img {
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
-            background-color: rgba(255, 255, 255, 0.15);
+            object-fit: cover;
+            border: 2px solid  var(--gradient);
         }
-        .dashboard-kpi-card .title {
-            font-size: 0.9rem;
-            font-weight: 500;
-            margin-bottom: 0.5rem;
+
+        .user-info {
+            flex-grow: 1;
+            overflow: hidden;
         }
-        .dashboard-kpi-card .value {
-            font-size: 1.75rem;
+
+        .user-name {
+            display: block;
             font-weight: 700;
-            margin-bottom: 0.5rem; /* Disesuaikan agar pas */
+            color: #333;
+            font-size: 1rem;
         }
-        .dashboard-kpi-card .details {
+
+        .user-email {
+            display: block;
             font-size: 0.8rem;
-            opacity: 0.7;
-            letter-spacing: 1px;
+            color: #999;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-
-        .dashboard-kpi-card.bg-red { background-color: var(--status-red); }
-        .dashboard-kpi-card.bg-purple { background-color: var(--status-purple); }
-        .dashboard-kpi-card.bg-green { background-color: var(--status-green); }
-        .dashboard-kpi-card.bg-blue { background-color: var(--status-blue); }
-                
-        /* Untuk tabel (jika ada) */
-        .table thead {
-            background-color: var(--mofu-blue-text); /* Header tabel */
-            color: white;
-        }
-        .table tbody tr:hover {
-            background-color: var(--mofu-blue-bg); /* Hover baris tabel */
+        .logout-btn {
+            color: #8B5E3C;
+            font-size: 1.4rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
         }
 
-        /* Pagination */
-        .pagination .page-item .page-link {
-            color: var(--mofu-blue-text);
-            border-color: var(--mofu-light-border);
-        }
-        .pagination .page-item.active .page-link {
-            background-color: var(--mofu-blue-text);
-            border-color: var(--mofu-blue-text);
-            color: white;
-        }
-        .pagination .page-item .page-link:hover {
-            background-color: var(--mofu-blue-bg);
-            border-color: var(--mofu-blue-text);
-            color: var(--mofu-dark-text);
-        }
-    
-        /* ===== STYLE TOMBOL UTAMA APLIKASI ===== */
-        .btn-primary { background-color: var(--mofu-sidebar-bg); border: none; }
-        
-        .btn-app-primary, .btn-app-secondary {
-            font-weight: 600;
-            border-radius: 50px;
-            border: 2px solid transparent;
-            transition: all 0.2s ease;
-            padding: 0.5rem 1rem;
+        .logout-btn:hover {
+            transform: translateX(3px);
         }
 
-        /* Tombol Aksi Utama (Save, Update, Edit) */
-        .btn-app-primary {
-            border-color: var(--mofu-yellow-accent);
-            color: var(--mofu-yellow-accent);
-        }
-        .btn-app-primary:hover {
-            background-color: var(--mofu-yellow-accent);
-            border-color: var(--mofu-yellow-accent);
-            color: var(--mofu-dark-text);
-        }
-
-        /* Tombol Aksi Sekunder (Back, Cancel) */
-        .btn-app-secondary {
-            background-color: transparent;
-            border-color: var(--mofu-sidebar-bg);
-            color: var(--mofu-sidebar-bg);
-        }
-        .btn-app-secondary:hover {
-            background-color: var(--mofu-sidebar-bg);
-            border-color: var(--mofu-sidebar-bg);
-            color: var(--mofu-dark-text);
-        }
-
-        /* ===== STYLE UNTUK ACTION BUTTONS ===== */
-        .action-buttons {
+        /* ===========================
+        CONTENT HEADER
+        =========================== */
+        .content-header-wrapper {
             display: flex;
-            gap: 0.5rem;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-sidebar);
+            border-radius: 18px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
         }
-        .action-buttons a, .action-buttons button {
-            width: 32px; height: 32px; display: inline-flex;
-            align-items: center; justify-content: center;
-            border-radius: 0.375rem;
-            font-size: 0.8rem;
-        }
-        .action-buttons .btn-dark { background-color: #e2e8f0; color: #4a5568; border: none; }
-        .action-buttons .btn-dark:hover { background-color: #cbd5e1; }
-        .action-buttons .btn-primary { background-color: #e0e7ff; color: #4338ca; border: none; }
-        .action-buttons .btn-primary:hover { background-color: #c7d2fe; }
-        .action-buttons .btn-danger { background-color: #fee2e2; color: #b91c1c; border: none; }
-        .action-buttons .btn-danger:hover { background-color: #fecaca; }
 
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .date-display {
+            text-align: right;
+        }
+
+        .date-label {
+            display: block;
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        .date-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* ===========================
+           CONTENT CARD
+           =========================== */
+        .page-content {
+            margin-left: 270px;
+            padding: 2rem 3rem;
+            min-height: 100vh;
+        }
+
+        .content-card {
+            background-color: var(--bg-sidebar);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(139, 94, 60, 0.05);
+            border: 1px solid rgba(139, 94, 60, 0.05); 
+            margin-top: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        /* Reset Bootstrap Elements di dalam Card */
+        .content-card .card { border: none; background: transparent; shadow: none; }
+        .content-card .card-header { background: transparent; border-bottom: none; }
+        .content-card .card-footer { background: transparent; border-top: 1px solid #eee; }
+
+        /* ==============================================
+        GLOBAL ADD BUTTON STYLE (GRADIENT)
+        ============================================== */
+        .btn-add-new {
+            background: linear-gradient(to bottom, #603C2C, #C67C5A); 
+            color: white;
+            border: none;
+            border-radius: 50px; /* Pill Shape */
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(139, 94, 60, 0.2);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-add-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 94, 60, 0.3);
+            color: white;
+        }
     </style>
-    @stack('styles')
 </head>
+
 <body>
+    <div class="page-wrapper">
+        @include('layouts.partials.sidebar')
 
-<div class="page-wrapper">
-    @include('layouts.partials.sidebar')
-
-    <div class="page-content">
-        @include('layouts.partials.content-header')
-
-        <main class="main-content">
-            @yield('content')
-        </main>
+        <div class="page-content">
+            
+            <div class="content-header-wrapper">
+                <div>
+                    <h2 class="page-title">@yield('title', 'Overview')</h2>
+                </div>
+                
+                <div class="date-display">
+                    <span class="date-label">Tanggal Hari Ini</span>
+                    <span class="date-value">{{ \Carbon\Carbon::now()->isoFormat('dddd, D MMMM Y') }}</span>
+                </div>
+            </div>
+            <main class="main-content">
+                @yield('content')
+            </main>
+        </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-@yield('scripts')
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-

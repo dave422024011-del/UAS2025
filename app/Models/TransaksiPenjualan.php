@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TransaksiPenjualan extends Model
 {
@@ -12,12 +13,11 @@ class TransaksiPenjualan extends Model
 
     /**
      * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
      */
     protected $fillable = [
         'nama_kasir',
         'nama_pembeli',
+        'member_id',       // Tambahkan ini agar bisa menyimpan ID Member
         'metode_pembayaran',
         'total_harga',
     ];
@@ -26,6 +26,15 @@ class TransaksiPenjualan extends Model
      * Nama tabel yang digunakan.
      */
     protected $table = 'transaksi_penjualan';
+
+    /**
+     * Relasi ke Member (Many-to-One)
+     * Transaksi ini dimiliki oleh satu Member.
+     */
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'member_id');
+    }
 
     /**
      * Relasi one-to-many ke DetailTransaksiPenjualan.

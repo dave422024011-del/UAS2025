@@ -12,13 +12,21 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('transaksi_penjualan', function (Blueprint $table) {
-            $table->id(); // int, autoincrement, primary key
+            $table->id(); 
+            
+            // Tambahkan baris ini untuk menghubungkan ke tabel members
+            // nullable() artinya pelanggan umum (bukan member) tetap bisa belanja
+            $table->foreignId('member_id')
+                  ->nullable() 
+                  ->constrained('members')
+                  ->onDelete('set null');
+
             $table->string('nama_kasir', 50);
-            $table->text('nama_pembeli')->nullable(); // Boleh kosong
-            $table->decimal('total_harga', 10, 2); // Total harga akhir
+            $table->text('nama_pembeli')->nullable(); 
+            $table->decimal('total_harga', 15, 2); // Ubah ke 15 agar bisa menampung angka jutaan lebih aman
             $table->string('metode_pembayaran', 20)->nullable();
-            $table->timestamp('tanggal_transaksi')->useCurrent(); // Otomatis diisi waktu saat ini
-            $table->timestamps(); // Membuat kolom created_at dan updated_at
+            $table->timestamp('tanggal_transaksi')->useCurrent(); 
+            $table->timestamps(); 
         });
     }
 
@@ -27,6 +35,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Hapus foreign key dulu sebelum hapus tabel agar tidak error constraint
+        Schema::table('transaksi_penjualan', function (Blueprint $table) {
+            $table->dropForeign(['member_id']);
+        });
         Schema::dropIfExists('transaksi_penjualan');
     }
 };

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // HANYA buat tabel products (tabel supplier & category dihapus dari sini biar ga bentrok)
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_category_id')->nullable()->index();
@@ -20,19 +21,6 @@ return new class extends Migration
             $table->text('description');
             $table->bigInteger('price');
             $table->integer('stock')->default(0);
-            $table->timestamps();
-        });
-
-        Schema::create('category_product', function (Blueprint $table) {
-            $table->id();
-            $table->string('product_category_name');
-            $table->timestamps();
-        });
-
-        Schema::create('supplier', function (Blueprint $table) {
-            $table->id();
-            $table->string('supplier_name');
-            $table->string('pic_supplier');
             $table->timestamps();
         });
     }

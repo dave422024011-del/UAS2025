@@ -1,165 +1,215 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen Transaksi - Mofu Cafe')
-
-@section('page-title', 'Manajemen Transaksi')
-
-@push('styles')
-<style>
-    /*
-    ==============================================
-    STYLING KHUSUS HALAMAN INDEKS TRANSAKSI
-    ==============================================
-    */
-    .transaction-card {
-        background: var(--card-bg);
-        border: 2px solid var(--mofu-light-border);
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-        transition: transform 0.2s ease-in-out;
-    }
-    .transaction-card:hover {
-        transform: translateY(-5px);
-    }
-    .transaction-card .card-header {
-        background-color: white;
-    }
-    .transaction-card .card-footer {
-        background-color: #f8f9fa; /* bg-light */
-    }
-    .transaction-empty-card {
-        text-align: center;
-        padding-top: 3rem;
-        padding-bottom: 3rem;
-        border: none;
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-    }
-    .badge.bg-info {
-        background-color: #0dcaf0 !important;
-        color: #000 !important;
-    }
-</style>
-@endpush
+@section('title', 'Riwayat Transaksi')
 
 @section('content')
-<div class="content-card">
-    <div class="mb-2">
-        <h1 class="h5 fw-bold mb-0">Data Hari Ini</h1>
-        <p class="text-muted">Berikut adalah ringkasan Transaksi hari ini.</p>
-    </div>
+<style>
+    /* Styling Kartu Statistik Transaksi */
+    .stat-card {
+        background: white; border-radius: 15px; border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .icon-circle {
+        width: 50px; height: 50px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+    
+    /* Tabel Styling */
+    .table-transaksi thead th {
+        background-color: #F3F4F6; border: none; color: #6B7280;
+        text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em;
+    }
+    .table-transaksi tbody td { vertical-align: middle; padding: 1rem; border-bottom: 1px solid #F3F4F6; }
+    .invoice-id { color: #8B5E3C; font-weight: 600; text-decoration: none; }
 
-    {{-- KPI Cards --}}
-    <div class="row mb-2">
-        <div class="col-md-6 mb-3">
-            <div class="dashboard-kpi-card bg-red">
-                <div class="icon"><i class="fas fa-dollar-sign"></i></div>
-                <p class="title">Pendapatan Hari Ini</p>
-                <h4 class="value">Rp {{ number_format($pendapatanHariIni, 0, ',', '.') }}</h4>
+    /* Modal Styling */
+    .modal-header-custom {
+        background: linear-gradient(to right, #603C2C, #8B5E3C);
+        color: white; border-radius: 20px 20px 0 0; border: none;
+    }
+    .receipt-box {
+        border: 1px solid #E5E7EB; border-radius: 12px; padding: 1.5rem; background-color: #FAFAFA;
+    }
+    .btn-print { border: 1px solid #D1D5DB; color: #374151; border-radius: 8px; font-weight: 600; }
+    .btn-email { background: #8B5E3C; color: white; border-radius: 8px; font-weight: 600; border: none; }
+</style>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card p-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-circle bg-success bg-opacity-10 text-success me-3"><i class="fas fa-wallet"></i></div>
+                    <div>
+                        <small class="text-muted d-block">Total Penjualan Hari Ini</small>
+                        <h4 class="fw-bold mb-0">Rp {{ number_format($pendapatanHariIni, 0, ',', '.') }}</h4>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="col-md-6 mb-3">
-            <div class="dashboard-kpi-card bg-purple">
-                <div class="icon"><i class="fas fa-receipt"></i></div>
-                <p class="title">Transaksi Hari Ini</p>
-                <h4 class="value">{{ $jumlahTransaksiHariIni }} Transaksi</h4>
+        <div class="col-md-4">
+            <div class="card stat-card p-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-circle bg-primary bg-opacity-10 text-primary me-3"><i class="fas fa-check-double"></i></div>
+                    <div>
+                        <small class="text-muted d-block">Transaksi Sukses Hari Ini</small>
+                        <h4 class="fw-bold mb-0">{{ $jumlahTransaksiHariIni }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card p-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-circle bg-warning bg-opacity-10 text-warning me-3"><i class="fas fa-shopping-cart"></i></div>
+                    <div>
+                        <small class="text-muted d-block">Rata-rata Order Hari Ini</small>
+                        <h4 class="fw-bold mb-0">Rp {{ number_format($rataRataOrder ?? 0, 0, ',', '.') }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <div class="row g-3 mb-4">
+            <div class="col-md-9">
+                <form action="{{ route('transaksi.index') }}" method="GET" class="input-group">
+                    <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Cari No. Invoice atau Kasir..." value="{{ request('search') }}">
+                    <button type="submit" class="btn btn-dark px-4">Cari</button>
+                </form>
+            </div>
+            <div class="col-md-3 text-end">
+                <select class="form-select">
+                    <option>Semua Status</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-transaksi align-middle">
+                <thead>
+                    <tr>
+                        <th>Invoice ID</th>
+                        <th>Waktu</th>
+                        <th>Pelanggan</th>
+                        <th>Kasir</th>
+                        <th>Total</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($transaksis as $trx)
+                    <tr>
+                        <td><span class="invoice-id">#TRX-{{ str_pad($trx->id, 5, '0', STR_PAD_LEFT) }}</span></td>
+                        <td>{{ $trx->created_at->format('H:i A') }}</td>
+                        <td>
+                            <strong>{{ $trx->nama_pembeli ?? 'Guest' }}</strong><br>
+                            <small class="text-muted">{{ $trx->member ? 'Member' : 'Umum' }}</small>
+                        </td>
+                        <td>{{ $trx->nama_kasir }}</td>
+                        <td><strong>Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</strong></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-light btn-sm rounded-circle btn-detail" 
+                                data-bs-toggle="modal" data-bs-target="#modalDetailTransaksi"
+                                data-invoice="#TRX-{{ str_pad($trx->id, 5, '0', STR_PAD_LEFT) }}" 
+                                data-date="{{ $trx->created_at->translatedFormat('d M Y, H:i') }}"
+                                data-kasir="{{ $trx->nama_kasir }}" 
+                                data-member="{{ $trx->nama_pembeli ?? 'Guest' }} {{ $trx->member ? '('.$trx->member->email.')' : '' }}"
+                                data-items='@json($trx->details->map(function($d){ return ["name"=>$d->product->title, "qty"=>$d->jumlah_pembelian, "price"=>$d->product->price]; }))'
+                                data-subtotal="{{ $trx->total_harga }}" 
+                                data-promo="0" 
+                                data-total="{{ number_format($trx->total_harga, 0, ',', '.') }}">
+                                <i class="fas fa-eye text-muted"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-receipt fa-3x mb-3 opacity-25"></i><br>
+                            Belum ada transaksi yang tercatat.
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-4">
+            {{ $transaksis->links() }}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDetailTransaksi" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header modal-header-custom p-4 position-relative">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0">Detail Transaksi</h5>
+                    <small id="txt-invoice-date">#INV-00000 - 00 Jan 2000, 00:00</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="receipt-box mb-4">
+                    <div id="list-items"></div>
+                    <hr class="my-3">
+                    <div class="d-flex justify-content-between mb-1"><span class="text-muted">Subtotal</span><span id="txt-subtotal">Rp 0</span></div>
+                    <div class="d-flex justify-content-between mb-1"><span class="text-muted">Promo</span><span class="text-danger" id="txt-promo">-Rp 0</span></div>
+                    <div class="d-flex justify-content-between mt-2"><h5 class="fw-bold text-brown">Total Bayar</h5><h5 class="fw-bold text-brown" id="txt-total">Rp 0</h5></div>
+                </div>
+
+                <div class="small text-muted mb-4">
+                    <div class="mb-1">Kasir: <span id="txt-kasir" class="text-dark fw-bold"></span></div>
+                    <div class="mb-1">Member/Pelanggan: <span id="txt-member" class="text-dark fw-bold"></span></div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6"><button class="btn btn-print w-100 py-2"><i class="fas fa-print me-2"></i> Cetak Ulang</button></div>
+                    <div class="col-6"><button class="btn btn-email w-100 py-2"><i class="fas fa-paper-plane me-2"></i> Kirim Email</button></div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="content-card">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h5 class="fw-bold mb-1">Riwayat Transaksi</h5>
-            <p class="text-muted mb-0">Lihat dan kelola semua riwayat transaksi penjualan di sini 🧾</p>
-        </div>
-        <a href="{{ route('transaksi.create') }}" class="btn btn-app-primary">
-            <i class="fas fa-plus me-1"></i> Tambah Transaksi
-        </a>
-    </div>
-
-    <div class="row">
-        @forelse ($transaksis as $trx)
-        <div class="col-lg-6 mb-4">
-            <div class="card transaction-card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span class="fw-bold">Transaksi #{{ $trx->id }}</span>
-                    <span class="text-muted small">
-                        <i class="fas fa-calendar-alt me-1"></i>
-                        {{ \Carbon\Carbon::parse($trx->tanggal_transaksi)->format('d M Y, H:i') }}
-                    </span>
-                </div>
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="mb-1">
-                                <i class="fas fa-user me-2 text-muted"></i>
-                                Kasir: <span class="fw-semibold">{{ $trx->nama_kasir }}</span>
-                            </p>
-                            <p class="mb-0">
-                                <i class="fas fa-credit-card me-2 text-muted"></i>
-                                Bayar via: <span class="badge bg-info">{{ $trx->metode_pembayaran }}</span>
-                            </p>
-                        </div>
-                        <div class="text-end">
-                            <h5 class="mb-1 text-success fw-bold">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</h5>
-                            <small class="text-muted">{{ count($trx->details) }} {{ Str::plural('item', count($trx->details)) }}</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer text-end">
-                    <div class="action-buttons justify-content-end">
-                       <a href="{{ route('transaksi.show', $trx->id) }}" class="btn btn-dark" title="Show"><i class="fas fa-eye"></i></a>
-                       <a href="{{ route('transaksi.edit', $trx->id) }}" class="btn btn-primary" title="Edit"><i class="fas fa-pencil-alt"></i></a>
-                       <form action="{{ route('transaksi.destroy', $trx->id) }}" method="POST" class="form-delete">
-                           @csrf
-                           @method('DELETE')
-                           <button type="submit" class="btn btn-danger btn-delete" title="Delete"><i class="fas fa-trash-alt"></i></button>
-                       </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-        @empty
-        <div class="col-12">
-            <div class="card transaction-empty-card">
-                <div class="card-body">
-                    <h5 class="card-title">Belum Ada Transaksi</h5>
-                    <p class="card-text text-muted">Silakan buat transaksi baru untuk memulai.</p>
-                </div>
-            </div>
-        </div>
-        @endforelse
-    </div>
-
-    <div class="d-flex justify-content-center mt-4">
-        {!! $transaksis->links('pagination::bootstrap-5') !!}
-    </div>
-</div>
-@endsection
-
-@section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        @if(session('success'))
-            Swal.fire({
-                icon: "success", title: "BERHASIL", text: "{{ session('success') }}",
-                showConfirmButton: false, timer: 2000
+        const modal = document.getElementById('modalDetailTransaksi');
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            
+            // Extract data from attributes
+            const invoice = button.getAttribute('data-invoice');
+            const date = button.getAttribute('data-date');
+            const items = JSON.parse(button.getAttribute('data-items'));
+            
+            // Set Headers
+            document.getElementById('txt-invoice-date').textContent = `${invoice} - ${date}`;
+            document.getElementById('txt-kasir').textContent = button.getAttribute('data-kasir');
+            document.getElementById('txt-member').textContent = button.getAttribute('data-member');
+            
+            // Render Items
+            let htmlItems = '';
+            items.forEach(item => {
+                htmlItems += `
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <div class="fw-bold">${item.qty}x ${item.name}</div>
+                        <small class="text-muted">@ ${new Intl.NumberFormat('id-ID').format(item.price)}</small>
+                    </div>
+                    <div class="fw-bold text-dark">Rp ${new Intl.NumberFormat('id-ID').format(item.qty * item.price)}</div>
+                </div>`;
             });
-        @endif
-        document.querySelectorAll('.form-delete').forEach(form => {
-            form.addEventListener('submit', function (e) {
-                e.preventDefault();
-                Swal.fire({
-                    title: 'Yakin hapus data ini?',
-                    text: "Data yang dihapus tidak bisa dikembalikan!",
-                    icon: 'warning', showCancelButton: true,
-                    confirmButtonColor: '#d33', cancelButtonColor: '#6c757d',
-                    confirmButtonText: 'Ya, hapus!', cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed) { this.submit(); }
-                });
-            });
+            document.getElementById('list-items').innerHTML = htmlItems;
+            
+            // Set Totals
+            document.getElementById('txt-subtotal').textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(button.getAttribute('data-subtotal'));
+            document.getElementById('txt-promo').textContent = '-Rp ' + new Intl.NumberFormat('id-ID').format(button.getAttribute('data-promo'));
+            document.getElementById('txt-total').textContent = 'Rp ' + button.getAttribute('data-total');
         });
     });
 </script>
